@@ -18,6 +18,21 @@ The current prototype uses a historical mining dataset containing **501 records*
 
 ---
 
+## 📸 Application Screenshots
+
+### 1. Face Authentication
+![OreVision Face Authentication](docs/screenshots/orevision-face-login.png)
+
+### 2. Password Login
+![OreVision Password Login](docs/screenshots/orevision-password-login.png)
+
+### 3. Mining Analytics Dashboard
+![OreVision Dashboard](docs/screenshots/orevision-dashboard.png)
+
+### 4. Anomaly Detection Results
+![OreVision Anomaly Detection](docs/screenshots/orevision-anomaly-results.png)
+
+
 ## 🎯 Objectives
 
 - Develop a centralized platform for mining data analysis.
