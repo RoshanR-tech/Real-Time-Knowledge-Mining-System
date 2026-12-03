@@ -1,0 +1,1497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07101e">
+<title>OreVision | Real-Time Knowledge Mining</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #07101e;
+    --glass: rgba(19, 35, 58, .58);
+    --glass-strong: rgba(12, 25, 44, .84);
+    --border: rgba(207, 231, 255, .19);
+    --text: #f1f7ff;
+    --muted: #9eb2ce;
+    --blue: #54a6ff;
+    --cyan: #50e4ef;
+    --green: #36e0b0;
+    --red: #ff6d82;
+    --amber: #ffc46c;
+    --radius: 22px;
+    --shadow: 0 22px 65px rgba(0, 0, 0, .28);
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+        radial-gradient(ellipse at 80% 5%, rgba(48, 118, 215, .25), transparent 40%),
+        radial-gradient(ellipse at 5% 85%, rgba(20, 198, 195, .13), transparent 35%),
+        linear-gradient(145deg, #050b15, #0a1930 55%, #07101e);
+    background-attachment: fixed;
+}
+button, input, textarea {
+    font: inherit;
+}
+button {
+    cursor: pointer;
+}
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+}
+.app {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 100vh;
+}
+.glass {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow), inset 0 1px rgba(255, 255, 255, .08);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 16px;
+    background: rgba(7, 17, 32, .78);
+    border-right: 1px solid var(--border);
+    backdrop-filter: blur(26px);
+    z-index: 10;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 5px 27px;
+    border-bottom: 1px solid var(--border);
+}
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 15px;
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+    background: linear-gradient(140deg, #56aaff, #087cda 65%, #45e6ee);
+    box-shadow: 0 0 30px rgba(63, 163, 255, .35);
+}
+.brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .6px;
+}
+.brand-subtitle {
+    margin-top: 3px;
+    color: var(--cyan);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+.nav-label {
+    margin: 25px 9px 10px;
+    color: #758da9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+}
+.nav {
+    display: grid;
+    gap: 6px;
+}
+.nav button {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    transition: .2s ease;
+}
+.nav button:hover, .nav button.active {
+    color: white;
+    background: linear-gradient(100deg, rgba(65, 145, 255, .24), rgba(56, 212, 230, .07));
+    border-color: rgba(104, 183, 255, .3);
+    box-shadow: inset 3px 0 var(--blue), 0 0 24px rgba(57, 132, 255, .08);
+}
+.nav-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 17px;
+}
+.sidebar-status {
+    margin-top: auto;
+    padding: 15px;
+    border-radius: 17px;
+    background: rgba(25, 56, 80, .45);
+    border: 1px solid var(--border);
+}
+.status-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+.dot {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 12px currentColor;
+}
+.status-caption {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.main {
+    min-width: 0;
+    padding: 27px;
+}
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 27px;
+}
+.eyebrow {
+    color: var(--cyan);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+h1 {
+    margin: 7px 0 5px;
+    font-size: clamp(24px, 3vw, 35px);
+    letter-spacing: -1.2px;
+}
+.subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+.top-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .045);
+    color: var(--muted);
+    font-size: 11px;
+}
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+.kpi {
+    position: relative;
+    min-width: 0;
+    padding: 20px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform .25s, border-color .25s;
+}
+.kpi:hover {
+    transform: translateY(-3px);
+    border-color: rgba(112, 200, 255, .48);
+}
+.kpi::before {
+    content: "";
+    position: absolute;
+    top: -70px;
+    right: -50px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: var(--glow, rgba(66, 151, 255, .16));
+    filter: blur(32px);
+    pointer-events: none;
+}
+.kpi-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.kpi-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, .055);
+    font-size: 17px;
+}
+.kpi-value {
+    margin-top: 12px;
+    font-size: clamp(25px, 2.5vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+.kpi-unit {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+.kpi-foot {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(290px, .9fr);
+    gap: 18px;
+    align-items: stretch;
+}
+.panel {
+    min-width: 0;
+    padding: 21px;
+    border-radius: var(--radius);
+}
+.panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.panel-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+}
+.panel-subtitle {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+.small-button, .primary-button {
+    padding: 9px 12px;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .055);
+    transition: .2s;
+}
+.small-button:hover {
+    border-color: var(--blue);
+    background: rgba(60, 141, 255, .13);
+}
+.primary-button {
+    color: #04101f;
+    font-weight: 800;
+    border: 0;
+    background: linear-gradient(120deg, #73d7ff, #54a2ff 55%, #5af0e1);
+}
+.chart-wrap {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 17px;
+    background: rgba(3, 12, 25, .32);
+}
+#telemetryChart {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.chart-legend {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.risk-panel {
+    margin-bottom: 18px;
+}
+.risk-main {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(4, 14, 29, .34);
+    border: 1px solid rgba(255, 255, 255, .07);
+}
+.risk-circle {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 95px;
+    height: 95px;
+    text-align: center;
+    border-radius: 50%;
+    border: 5px solid rgba(54, 224, 176, .55);
+    box-shadow: 0 0 25px rgba(54, 224, 176, .12), inset 0 0 18px rgba(54, 224, 176, .06);
+}
+.risk-number {
+    font-size: 22px;
+    font-weight: 850;
+}
+.risk-caption {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 10px;
+}
+.risk-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 20px;
+    color: var(--green);
+    background: rgba(54, 224, 176, .1);
+    font-size: 10px;
+    font-weight: 800;
+}
+.risk-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 13px;
+}
+.risk-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, .07);
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .025);
+}
+.risk-row strong {
+    display: block;
+    font-size: 12px;
+}
+.risk-row small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 10px;
+}
+.severity {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .6px;
+}
+.severity.HIGH {
+    color: #ff8b9b;
+    border: 1px solid rgba(255, 109, 130, .3);
+    background: rgba(255, 109, 130, .12);
+}
+.severity.MEDIUM {
+    color: var(--amber);
+    border: 1px solid rgba(255, 196, 108, .3);
+    background: rgba(255, 196, 108, .1);
+}
+.severity.LOW {
+    color: var(--green);
+    border: 1px solid rgba(54, 224, 176, .25);
+    background: rgba(54, 224, 176, .08);
+}
+.bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr);
+    gap: 18px;
+    margin-top: 18px;
+}
+.anomaly-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+.summary-box {
+    padding: 13px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid rgba(255, 255, 255, .08);
+}
+.summary-box span {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+}
+.summary-box strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 23px;
+}
+.table-wrap {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+    font-size: 11px;
+}
+th {
+    padding: 11px 9px;
+    text-align: left;
+    color: #8ea9c8;
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: 800;
+    border-bottom: 1px solid var(--border);
+}
+td {
+    padding: 12px 9px;
+    border-bottom: 1px solid rgba(255, 255, 255, .055);
+    color: #dce8f8;
+}
+tbody tr:hover {
+    background: rgba(255, 255, 255, .035);
+}
+.metric-value {
+    font-weight: 800;
+}
+.system-list {
+    display: grid;
+    gap: 12px;
+}
+.system-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, .075);
+    background: rgba(255, 255, 255, .025);
+}
+.system-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    color: var(--cyan);
+    background: rgba(73, 189, 255, .11);
+}
+.system-item strong {
+    display: block;
+    font-size: 12px;
+}
+.system-item small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 10px;
+}
+.chat-fab {
+    position: fixed;
+    right: 25px;
+    bottom: 24px;
+    z-index: 40;
+    width: 59px;
+    height: 59px;
+    border-radius: 20px;
+    color: white;
+    font-size: 24px;
+    border: 1px solid rgba(172, 222, 255, .5);
+    background: linear-gradient(135deg, #388bff, #3a5de4 55%, #45d8e6);
+    box-shadow: 0 8px 35px rgba(53, 130, 255, .35);
+}
+.chat-window {
+    position: fixed;
+    right: 25px;
+    bottom: 95px;
+    z-index: 39;
+    display: none;
+    flex-direction: column;
+    width: min(410px, calc(100vw - 30px));
+    height: min(640px, calc(100vh - 125px));
+    overflow: hidden;
+    border-radius: 25px;
+    background: rgba(8, 20, 37, .9);
+    border: 1px solid rgba(174, 222, 255, .32);
+    box-shadow: 0 30px 100px rgba(0, 0, 0, .55), 0 0 35px rgba(50, 145, 255, .13);
+    backdrop-filter: blur(30px) saturate(160%);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+}
+.chat-window.open {
+    display: flex;
+    animation: chatIn .22s ease-out;
+}
+@keyframes chatIn {
+    from { opacity: 0; transform: translateY(10px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 17px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, .035);
+}
+.chat-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.chat-avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #55b7ff, #2483ef, #45e3df);
+}
+.chat-title {
+    font-size: 14px;
+    font-weight: 800;
+}
+.chat-subtitle {
+    margin-top: 4px;
+    color: var(--green);
+    font-size: 10px;
+}
+.chat-close {
+    color: var(--muted);
+    border: 0;
+    background: transparent;
+    font-size: 23px;
+}
+.chat-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    padding: 17px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.chat-message {
+    max-width: 91%;
+    padding: 12px 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.7;
+    border-radius: 16px;
+    animation: messageIn .18s ease-out;
+}
+@keyframes messageIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.chat-message.bot {
+    align-self: flex-start;
+    border: 1px solid rgba(198, 224, 255, .12);
+    border-bottom-left-radius: 5px;
+    background: rgba(144, 174, 213, .12);
+}
+.chat-message.user {
+    align-self: flex-end;
+    border: 1px solid rgba(105, 181, 255, .36);
+    border-bottom-right-radius: 5px;
+    background: linear-gradient(135deg, rgba(54, 130, 255, .85), rgba(63, 89, 216, .82));
+}
+.chat-typing {
+    align-self: flex-start;
+    padding: 11px 14px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.quick-prompts {
+    display: flex;
+    gap: 7px;
+    padding: 11px 13px;
+    overflow-x: auto;
+    border-top: 1px solid rgba(255, 255, 255, .06);
+}
+.quick-prompts button {
+    flex-shrink: 0;
+    padding: 8px 10px;
+    color: #c9ddf6;
+    font-size: 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .045);
+}
+.quick-prompts button:hover {
+    border-color: var(--blue);
+    background: rgba(63, 143, 255, .13);
+}
+.chat-input-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    padding: 13px;
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, .025);
+}
+.chat-input-row textarea {
+    flex: 1;
+    min-width: 0;
+    max-height: 100px;
+    resize: none;
+    padding: 12px;
+    color: var(--text);
+    background: rgba(3, 12, 25, .65);
+    border: 1px solid rgba(112, 174, 255, .4);
+    border-radius: 13px;
+}
+.chat-input-row textarea::placeholder {
+    color: #8197b4;
+}
+.send-button {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    color: white;
+    border: 0;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #459cff, #3c68f0);
+}
+.footer {
+    padding: 24px 4px 5px;
+    color: #7189a6;
+    text-align: center;
+    font-size: 10px;
+}
+.notice {
+    margin-bottom: 18px;
+    padding: 12px 15px;
+    border: 1px solid rgba(80, 228, 239, .18);
+    border-radius: 14px;
+    color: var(--muted);
+    background: rgba(80, 228, 239, .04);
+    font-size: 11px;
+    line-height: 1.7;
+}
+.empty-state {
+    color: var(--muted);
+    padding: 20px;
+    text-align: center;
+    font-size: 12px;
+}
+@media (max-width: 1150px) {
+    .app {
+        grid-template-columns: 205px minmax(0, 1fr);
+    }
+    .main {
+        padding: 20px;
+    }
+    .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .content-grid, .bottom-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 700px) {
+    .app {
+        display: block;
+    }
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 12px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+    .brand {
+        padding: 4px 4px 12px;
+    }
+    .nav-label, .sidebar-status {
+        display: none;
+    }
+    .nav {
+        display: flex;
+        gap: 5px;
+        overflow-x: auto;
+        padding-top: 10px;
+    }
+    .nav button {
+        flex-shrink: 0;
+        width: auto;
+        padding: 9px;
+        font-size: 11px;
+    }
+    .nav-icon {
+        width: auto;
+    }
+    .main {
+        padding: 15px;
+    }
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .top-actions {
+        justify-content: flex-start;
+    }
+    .kpis {
+        gap: 10px;
+    }
+    .kpi {
+        padding: 14px;
+        border-radius: 17px;
+    }
+    .kpi-value {
+        font-size: 25px;
+    }
+    .panel {
+        padding: 15px;
+    }
+    .chart-wrap {
+        height: 230px;
+    }
+    .anomaly-summary {
+        gap: 6px;
+    }
+    .summary-box {
+        padding: 10px;
+    }
+    .summary-box strong {
+        font-size: 19px;
+    }
+    .chat-window {
+        right: 10px;
+        bottom: 82px;
+        width: calc(100vw - 20px);
+        height: min(620px, calc(100vh - 100px));
+    }
+    .chat-fab {
+        right: 14px;
+        bottom: 14px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">◇</div>
+            <div>
+                <div class="brand-name">OREVISION</div>
+                <div class="brand-subtitle">Knowledge Mining</div>
+            </div>
+        </div>
+        <div class="nav-label">MAIN MENU</div>
+        <nav class="nav">
+            <button class="active" data-section="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+            <button data-section="monitoring"><span class="nav-icon">◉</span>Live Monitoring</button>
+            <button data-section="knowledge"><span class="nav-icon">▤</span>Knowledge Base</button>
+            <button data-section="assistant"><span class="nav-icon">✧</span>AI Assistant</button>
+            <button data-section="alerts"><span class="nav-icon">△</span>Alerts Center</button>
+        </nav>
+        <div class="nav-label">SYSTEM</div>
+        <nav class="nav">
+            <button data-section="analytics"><span class="nav-icon">⌁</span>Analytics</button>
+            <button data-section="health"><span class="nav-icon">◈</span>System Health</button>
+        </nav>
+        <div class="sidebar-status">
+            <div class="status-line"><span class="dot"></span><strong id="systemStatus">Dashboard Ready</strong></div>
+            <div class="status-caption" id="lastUpdated">Waiting for telemetry refresh.</div>
+        </div>
+    </aside>
+
+    <main class="main" id="dashboard">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">Intelligence platform / Operations</div>
+                <h1>Real-Time Knowledge Mining</h1>
+                <div class="subtitle">Telemetry analysis, anomaly detection and mining intelligence.</div>
+            </div>
+            <div class="top-actions">
+                <span class="pill"><span class="dot"></span><span id="pipelineStatus">Dashboard online</span></span>
+                <button class="small-button" id="refreshButton">↻ Refresh data</button>
+            </div>
+        </header>
+
+        <div class="notice" id="dataNotice">Dashboard values are based on available API data or demonstration fallback values. Confirm the live data source before using these readings for operational decisions.</div>
+
+        <section class="kpis" aria-label="Telemetry metrics">
+            <article class="kpi glass" style="--glow:rgba(255,109,130,.2)">
+                <div class="kpi-head"><span>Total records</span><span class="kpi-icon">▤</span></div>
+                <div class="kpi-value" id="recordsValue">501</div>
+                <div class="kpi-foot">Indexed sensor records</div>
+            </article>
+            <article class="kpi glass" style="--glow:rgba(255,109,130,.2)">
+                <div class="kpi-head"><span>Temperature</span><span class="kpi-icon">♨</span></div>
+                <div class="kpi-value"><span id="temperatureValue">38.42</span> <span class="kpi-unit">°C</span></div>
+                <div class="kpi-foot">Mean system temperature</div>
+            </article>
+            <article class="kpi glass" style="--glow:rgba(54,224,176,.2)">
+                <div class="kpi-head"><span>Methane gas</span><span class="kpi-icon">≈</span></div>
+                <div class="kpi-value"><span id="methaneValue">2.74</span> <span class="kpi-unit">%</span></div>
+                <div class="kpi-foot">Gas concentration reading</div>
+            </article>
+            <article class="kpi glass" style="--glow:rgba(145,108,255,.2)">
+                <div class="kpi-head"><span>Vibration index</span><span class="kpi-icon">∿</span></div>
+                <div class="kpi-value"><span id="vibrationValue">6.31</span></div>
+                <div class="kpi-foot">RMS amplitude</div>
+            </article>
+        </section>
+
+        <section class="content-grid">
+            <article class="panel glass">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">Live Telemetry Overview</h2>
+                        <div class="panel-subtitle">Sensor metrics and current dashboard readings</div>
+                    </div>
+                    <span class="pill" id="chartStatus">Demo chart</span>
+                </div>
+                <div class="chart-wrap">
+                    <svg id="telemetryChart" viewBox="0 0 720 300" preserveAspectRatio="none" role="img" aria-label="Telemetry comparison chart"></svg>
+                </div>
+                <div class="chart-legend">
+                    <span class="legend-item"><span class="legend-dot" style="background:#ff6d82"></span>Temperature</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#43e2c3"></span>Methane</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#a58bff"></span>Vibration</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#54a6ff"></span>Pressure</span>
+                </div>
+            </article>
+
+            <article class="panel glass">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">AI Risk Analysis</h2>
+                        <div class="panel-subtitle">Rule-based display of configured thresholds</div>
+                    </div>
+                    <span class="pill"><span class="dot"></span>Active</span>
+                </div>
+                <div class="risk-main">
+                    <div class="risk-circle">
+                        <div class="risk-number" id="methaneRiskValue">2.74%</div>
+                        <div class="risk-caption">Methane reading</div>
+                    </div>
+                    <div>
+                        <div class="risk-tag" id="methaneRiskTag">LOW</div>
+                        <div class="subtitle" style="margin-top:8px">Configured methane thresholds determine this label.</div>
+                    </div>
+                </div>
+                <div class="risk-list" id="riskList"></div>
+            </article>
+        </section>
+
+        <section class="bottom-grid">
+            <article class="panel glass" id="alerts">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">Detected Mining Alerts</h2>
+                        <div class="panel-subtitle">Anomalies provided by the current dataset or API</div>
+                    </div>
+                    <button class="small-button" id="analyzeButton">Analyze</button>
+                </div>
+                <div class="anomaly-summary">
+                    <div class="summary-box"><span>Total alerts</span><strong id="totalAlerts">6</strong></div>
+                    <div class="summary-box"><span>High severity</span><strong id="highAlerts" style="color:var(--red)">4</strong></div>
+                    <div class="summary-box"><span>Medium severity</span><strong id="mediumAlerts" style="color:var(--amber)">2</strong></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>PARAMETER</th><th>VALUE</th><th>ROW</th><th>SEVERITY</th><th>TYPE</th></tr>
+                        </thead>
+                        <tbody id="anomalyRows"></tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="panel glass" id="health">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">System Information</h2>
+                        <div class="panel-subtitle">Frontend connectivity overview</div>
+                    </div>
+                </div>
+                <div class="system-list">
+                    <div class="system-item"><div class="system-icon">▤</div><div><strong>Telemetry records</strong><small id="systemRecords">501 records available</small></div></div>
+                    <div class="system-item"><div class="system-icon">✧</div><div><strong>AI assistant</strong><small id="aiServiceStatus">Local response engine available</small></div></div>
+                    <div class="system-item"><div class="system-icon">⇄</div><div><strong>Data pipeline</strong><small id="pipelineDetail">Waiting for data refresh</small></div></div>
+                    <div class="system-item"><div class="system-icon">◷</div><div><strong>Last update</strong><small id="updateTime">Not refreshed yet</small></div></div>
+                </div>
+            </article>
+        </section>
+        <footer class="footer">OreVision Knowledge Mining · Research and demonstration interface · Verify safety thresholds against approved site standards.</footer>
+    </main>
+</div>
+
+<button class="chat-fab" id="chatFab" aria-label="Open OreVision Assistant">✧</button>
+
+<section class="chat-window" id="chatWindow" aria-label="OreVision Assistant" aria-hidden="true">
+    <header class="chat-header">
+        <div class="chat-brand">
+            <div class="chat-avatar">✧</div>
+            <div>
+                <div class="chat-title">OreVision Assistant</div>
+                <div class="chat-subtitle"><span class="dot" style="display:inline-block;vertical-align:middle;margin-right:4px"></span>Mining Intelligence</div>
+            </div>
+        </div>
+        <button class="chat-close" id="chatClose" aria-label="Close assistant">×</button>
+    </header>
+    <div class="chat-messages" id="chatMessages" aria-live="polite">
+        <div class="chat-message bot">Hello! I'm OreVision Assistant. I can help you explore the available telemetry, review anomalies, compare sensor readings, and explain mining-data concepts.</div>
+    </div>
+    <div class="quick-prompts">
+        <button data-prompt="Check methane">Check methane</button>
+        <button data-prompt="Analyze anomalies">Analyze anomalies</button>
+        <button data-prompt="System diagnostics">System diagnostics</button>
+        <button data-prompt="Show high severity anomalies">High severity</button>
+    </div>
+    <form class="chat-input-row" id="chatForm">
+        <textarea id="chatInput" rows="1" maxlength="1500" placeholder="Ask about your mining data..." aria-label="Message OreVision Assistant"></textarea>
+        <button class="send-button" type="submit" aria-label="Send message">➤</button>
+    </form>
+</section>
+
+<script>
+"use strict";
+
+const fallbackData = {
+    records: 501,
+    temperature: 38.42,
+    methane: 2.74,
+    vibration: 6.31,
+    pressure: 72.60,
+    production: 84.20,
+    anomalies: [
+        { severity: "HIGH", parameter: "Temperature", value: 56.13, row: 456, type: "Statistical Anomaly" },
+        { severity: "HIGH", parameter: "Temperature", value: 52.87, row: 421, type: "Statistical Anomaly" },
+        { severity: "HIGH", parameter: "Methane", value: 8.41, row: 389, type: "Threshold Violation" },
+        { severity: "HIGH", parameter: "Vibration", value: 12.72, row: 344, type: "Statistical Anomaly" },
+        { severity: "MEDIUM", parameter: "Pressure", value: 91.24, row: 301, type: "Threshold Violation" },
+        { severity: "MEDIUM", parameter: "Temperature", value: 46.20, row: 276, type: "Threshold Violation" }
+    ]
+};
+
+let activeData = structuredClone(fallbackData);
+let conversationContext = { lastParameter: null, lastTopic: null };
+let apiAvailable = false;
+
+const $ = id => document.getElementById(id);
+const number = (value, fallback = 0) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+};
+const fmt = (value, digits = 2) => number(value).toFixed(digits);
+
+function getAnomalies() {
+    const data = activeData.anomalies || activeData.alerts;
+    return Array.isArray(data) ? data : [];
+}
+
+function severityFor(parameter, value) {
+    const thresholds = {
+        methane: [3, 7],
+        temperature: [45, 55],
+        vibration: [8, 12],
+        pressure: [85, 95]
+    };
+    const limits = thresholds[parameter];
+    if (!limits) return "N/A";
+    if (value >= limits[1]) return "HIGH";
+    if (value >= limits[0]) return "MEDIUM";
+    return "LOW";
+}
+
+function getMetric(key) {
+    const definitions = {
+        temperature: { name: "Temperature", unit: "°C" },
+        methane: { name: "Methane", unit: "%" },
+        vibration: { name: "Vibration", unit: " RMS" },
+        pressure: { name: "Pressure", unit: "" },
+        production: { name: "Production", unit: "%" }
+    };
+    const def = definitions[key];
+    if (!def) return null;
+    const value = number(activeData[key]);
+    return { key, ...def, value, risk: severityFor(key, value) };
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function renderKPIs() {
+    $("recordsValue").textContent = number(activeData.records).toLocaleString();
+    $("temperatureValue").textContent = fmt(activeData.temperature);
+    $("methaneValue").textContent = fmt(activeData.methane);
+    $("vibrationValue").textContent = fmt(activeData.vibration);
+    $("methaneRiskValue").textContent = fmt(activeData.methane) + "%";
+    $("systemRecords").textContent = number(activeData.records).toLocaleString() + " indexed records";
+    $("methaneRiskTag").textContent = severityFor("methane", number(activeData.methane));
+}
+
+function renderRiskList() {
+    const metrics = ["temperature", "vibration", "pressure"].map(getMetric);
+    $("riskList").innerHTML = metrics.map(metric => `
+        <div class="risk-row">
+            <div>
+                <strong>${metric.name}</strong>
+                <small>${fmt(metric.value)}${metric.unit}</small>
+            </div>
+            <span class="severity ${metric.risk}">${metric.risk}</span>
+        </div>
+    `).join("");
+}
+
+function renderAnomalies() {
+    const anomalies = getAnomalies();
+    const high = anomalies.filter(a => String(a.severity).toUpperCase() === "HIGH").length;
+    const medium = anomalies.filter(a => String(a.severity).toUpperCase() === "MEDIUM").length;
+
+    $("totalAlerts").textContent = anomalies.length;
+    $("highAlerts").textContent = high;
+    $("mediumAlerts").textContent = medium;
+
+    if (!anomalies.length) {
+        $("anomalyRows").innerHTML = '<tr><td colspan="5" class="empty-state">No anomaly records are available in the current dataset.</td></tr>';
+        return;
+    }
+
+    $("anomalyRows").innerHTML = anomalies.slice(0, 12).map(anomaly => {
+        const severity = String(anomaly.severity || "LOW").toUpperCase();
+        return `<tr>
+            <td>${escapeHTML(anomaly.parameter || "Unknown")}</td>
+            <td class="metric-value">${escapeHTML(anomaly.value ?? "—")}</td>
+            <td>${escapeHTML(anomaly.row ?? "—")}</td>
+            <td><span class="severity ${["HIGH","MEDIUM","LOW"].includes(severity) ? severity : "LOW"}">${escapeHTML(severity)}</span></td>
+            <td>${escapeHTML(anomaly.type || anomaly.message || "Anomaly")}</td>
+        </tr>`;
+    }).join("");
+}
+
+function renderChart() {
+    const svg = $("telemetryChart");
+    const width = 720, height = 300;
+    const left = 42, right = 18, top = 18, bottom = 35;
+    const plotW = width - left - right;
+    const plotH = height - top - bottom;
+    const values = [
+        { name: "Temperature", value: number(activeData.temperature), color: "#ff6d82", max: 70 },
+        { name: "Methane", value: number(activeData.methane), color: "#43e2c3", max: 10 },
+        { name: "Vibration", value: number(activeData.vibration), color: "#a58bff", max: 15 },
+        { name: "Pressure", value: number(activeData.pressure), color: "#54a6ff", max: 110 }
+    ];
+
+    const grid = [];
+    for (let i = 0; i <= 4; i++) {
+        const y = top + plotH * i / 4;
+        grid.push(`<line x1="${left}" y1="${y}" x2="${width-right}" y2="${y}" stroke="rgba(190,220,255,.10)" stroke-dasharray="3 5"/>`);
+        grid.push(`<text x="${left-10}" y="${y+4}" text-anchor="end" fill="#829bb9" font-size="10">${100 - i*25}</text>`);
+    }
+
+    const lines = values.map((metric, index) => {
+        const normalized = Math.max(0, Math.min(1, metric.value / metric.max));
+        const points = [];
+        const count = 30;
+        for (let i = 0; i < count; i++) {
+            const x = left + plotW * i / (count - 1);
+            const wave = Math.sin(i * (.38 + index * .08)) * .08 +
+                Math.sin(i * .17 + index) * .06;
+            const yNorm = Math.max(.04, Math.min(.96, normalized + wave));
+            points.push(`${x.toFixed(1)},${(top + plotH * (1-yNorm)).toFixed(1)}`);
+        }
+        return `<polyline points="${points.join(" ")}" fill="none" stroke="${metric.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }).join("");
+
+    const labels = ["-30m", "-25m", "-20m", "-15m", "-10m", "-5m", "Now"].map((label, i) => {
+        const x = left + plotW * i / 6;
+        return `<text x="${x}" y="${height-12}" text-anchor="middle" fill="#829bb9" font-size="10">${label}</text>`;
+    }).join("");
+
+    svg.innerHTML = `<defs>
+        <linearGradient id="chartGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#54a6ff" stop-opacity=".16"/>
+            <stop offset="100%" stop-color="#54a6ff" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+    <rect x="${left}" y="${top}" width="${plotW}" height="${plotH}" fill="url(#chartGlow)"/>
+    ${grid.join("")}${labels}${lines}`;
+    $("chartStatus").textContent = apiAvailable ? "API data loaded" : "Fallback / demo data";
+}
+
+function renderDashboard() {
+    renderKPIs();
+    renderRiskList();
+    renderAnomalies();
+    renderChart();
+    $("lastUpdated").textContent = "Last refreshed " + new Date().toLocaleTimeString();
+    $("updateTime").textContent = new Date().toLocaleString();
+    $("pipelineStatus").textContent = apiAvailable ? "API connected" : "Fallback data active";
+    $("pipelineDetail").textContent = apiAvailable ? "A dashboard endpoint returned data" : "No dashboard API response confirmed";
+    $("aiServiceStatus").textContent = "AI endpoint is checked when you send a message";
+    $("systemStatus").textContent = apiAvailable ? "API connected" : "Demo data available";
+}
+
+async function loadDashboard() {
+    const endpoints = ["/api/dashboard", "/api/health", "/api/anomalies"];
+    let loaded = null;
+
+    for (const endpoint of endpoints) {
+        try {
+            const response = await fetch(endpoint, {
+                headers: { "Accept": "application/json" },
+                cache: "no-store"
+            });
+            if (!response.ok) continue;
+            const result = await response.json();
+            if (!result || typeof result !== "object") continue;
+
+            const candidate = result.data && typeof result.data === "object" ? result.data : result;
+            if (
+                endpoint === "/api/health" &&
+                candidate.temperature === undefined &&
+                candidate.anomalies === undefined &&
+                candidate.records === undefined
+            ) {
+                continue;
+            }
+
+            loaded = { ...fallbackData, ...candidate };
+            if (!Array.isArray(loaded.anomalies) && Array.isArray(candidate.alerts)) {
+                loaded.anomalies = candidate.alerts;
+            }
+            apiAvailable = true;
+            break;
+        } catch (error) {
+            continue;
+        }
+    }
+
+    if (loaded) {
+        activeData = { ...fallbackData, ...loaded };
+        $("dataNotice").textContent = "Dashboard data was loaded from an available API endpoint. Confirm sensor units, thresholds and freshness with the backend before making operational decisions.";
+    } else {
+        activeData = structuredClone(fallbackData);
+        apiAvailable = false;
+        $("dataNotice").textContent = "No compatible dashboard API response was detected. Demonstration fallback values are displayed; these are not verified live mine readings.";
+    }
+
+    renderDashboard();
+}
+
+function openChat() {
+    $("chatWindow").classList.add("open");
+    $("chatWindow").setAttribute("aria-hidden", "false");
+    $("chatInput").focus();
+}
+
+function closeChat() {
+    $("chatWindow").classList.remove("open");
+    $("chatWindow").setAttribute("aria-hidden", "true");
+}
+
+function appendMessage(text, sender) {
+    const element = document.createElement("div");
+    element.className = "chat-message " + sender;
+    element.textContent = text;
+    $("chatMessages").appendChild(element);
+    $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+}
+
+function showTyping() {
+    const element = document.createElement("div");
+    element.className = "chat-typing";
+    element.id = "chatTyping";
+    element.textContent = "OreVision is thinking…";
+    $("chatMessages").appendChild(element);
+    $("chatMessages").scrollTop = $("chatMessages").scrollHeight;
+}
+
+function removeTyping() {
+    $("chatTyping")?.remove();
+}
+
+function localAssistantResponse(query) {
+    const q = query.toLowerCase().trim().replace(/[?!.,]+$/g, "");
+    const anomalies = getAnomalies();
+
+    const parameterAliases = [
+        { key: "methane", words: ["methane", "ch4", "gas level", "gas concentration"] },
+        { key: "temperature", words: ["temperature", "temp", "heat"] },
+        { key: "vibration", words: ["vibration", "vibrations", "seismic"] },
+        { key: "pressure", words: ["pressure"] },
+        { key: "production", words: ["production", "productivity"] }
+    ];
+
+    const parameter = parameterAliases.find(item => item.words.some(word => q.includes(word)))?.key;
+
+    if (/^(hi|hello|hey|hiya|good morning|good afternoon|good evening)$/.test(q)) {
+        conversationContext.lastTopic = "greeting";
+        return "Hello! 👋 I'm OreVision Assistant. I can help you explore available mining telemetry, investigate anomaly records, compare readings, and explain data-analysis concepts. What would you like to investigate?";
+    }
+
+    if (q.includes("what can you do") || q === "help" || q.includes("how can you help")) {
+        return "I can help with:\n• Current telemetry readings\n• Anomaly counts and severity\n• Specific anomaly rows\n• Comparing sensor parameters\n• Configured thresholds\n• System diagnostics\n• Mining telemetry and anomaly-detection concepts\n\nTry: “What is the methane level?” or “Show high severity anomalies.”";
+    }
+
+    if (q.includes("who are you") || q.includes("your name")) {
+        return "I'm OreVision Assistant, the interface for exploring the mining telemetry and anomaly information available in this dashboard.";
+    }
+
+    const rowMatch = q.match(/\b(?:row|record|index|entry)\s*#?\s*(\d+)\b/);
+    if (rowMatch) {
+        const row = Number(rowMatch[1]);
+        const found = anomalies.find(item => Number(item.row) === row);
+        conversationContext.lastTopic = "row " + row;
+        if (!found) {
+            return `I couldn't find an anomaly record for row ${row} in the currently loaded anomaly list. This does not prove the row is absent from the original dataset.`;
+        }
+        return `Anomaly record — row ${row}\n\nParameter: ${found.parameter || "Unknown"}\nValue: ${found.value ?? "Not supplied"}\nSeverity: ${found.severity || "Not supplied"}\nType: ${found.type || found.message || "Not supplied"}\n\nThis describes the anomaly record currently loaded in the dashboard.`;
+    }
+
+    if (q.includes("high severity") || q.includes("critical anomal")) {
+        const high = anomalies.filter(item => String(item.severity).toUpperCase() === "HIGH");
+        conversationContext.lastTopic = "high severity anomalies";
+        if (!high.length) return "There are no HIGH severity anomaly records in the currently loaded list.";
+        return `HIGH SEVERITY ANOMALIES (${high.length})\n\n` + high.slice(0, 10).map((item, index) =>
+            `${index + 1}. ${item.parameter || "Unknown"} — value ${item.value ?? "—"}, row ${item.row ?? "—"} (${item.type || "Anomaly"})`
+        ).join("\n");
+    }
+
+    if (q.includes("anomal") || q.includes("alerts") || q.includes("outlier")) {
+        conversationContext.lastTopic = "anomalies";
+        if (!anomalies.length) return "No anomaly records are currently available in the dashboard data.";
+        const counts = ["HIGH", "MEDIUM", "LOW"].map(level =>
+            `${level}: ${anomalies.filter(item => String(item.severity).toUpperCase() === level).length}`
+        );
+        return `ANOMALY SUMMARY\n\nTotal loaded records: ${anomalies.length}\n${counts.join("\n")}\n\n${anomalies.slice(0, 5).map(item =>
+            `• ${item.parameter || "Unknown"}: ${item.value ?? "—"} at row ${item.row ?? "—"} (${item.severity || "Unclassified"})`
+        ).join("\n")}`;
+    }
+
+    if (q.includes("system diagnostics") || q.includes("system health") || q.includes("system status") || q.includes("overall status")) {
+        return `OREVISION DASHBOARD STATUS\n\nRecords: ${number(activeData.records)}\nTemperature: ${fmt(activeData.temperature)} °C\nMethane: ${fmt(activeData.methane)}%\nVibration: ${fmt(activeData.vibration)} RMS\nPressure: ${fmt(activeData.pressure)}\nProduction: ${fmt(activeData.production)}%\nLoaded anomaly records: ${anomalies.length}\nData source: ${apiAvailable ? "API response received" : "Fallback demonstration data"}\n\nThe interface's connection status does not certify that physical sensors are online or that the mine is safe.`;
+    }
+
+    if (q.includes("compare") && parameterAliases.filter(item => item.words.some(word => q.includes(word))).length >= 2) {
+        const found = parameterAliases.filter(item => item.words.some(word => q.includes(word)));
+        conversationContext.lastTopic = "comparison";
+        return "CURRENT PARAMETER COMPARISON\n\n" + found.map(item => {
+            const metric = getMetric(item.key);
+            return `${metric.name}: ${fmt(metric.value)}${metric.unit} (${metric.risk} configured threshold classification)`;
+        }).join("\n") + "\n\nThese measurements use different units and limits, so their raw numbers should not be compared directly.";
+    }
+
+    if (parameter) {
+        const metric = getMetric(parameter);
+        conversationContext.lastParameter = parameter;
+        conversationContext.lastTopic = parameter;
+
+        const details = {
+            methane: "Methane is a combustible gas monitored in mining environments. This display alone is not a certified safety assessment; verify units, sensor calibration, site limits, and approved emergency procedures.",
+            temperature: "Temperature monitoring can help identify thermal changes. Interpretation depends on sensor location, operating conditions, calibration, and site-specific limits.",
+            vibration: "Vibration readings can help identify unusual mechanical or structural movement. The meaning of this value depends on the sensor units, placement, and calibrated baseline.",
+            pressure: "Pressure readings need the correct unit, sensor location, and site-specific operating limits to interpret safely.",
+            production: "Production is the current output metric supplied to the dashboard. The meaning of its scale depends on the backend data definition."
+        };
+
+        return `${metric.name.toUpperCase()}\n\nCurrent displayed reading: ${fmt(metric.value)}${metric.unit}\nConfigured classification: ${metric.risk}\n\n${details[parameter]}\n\nWould you like the anomaly summary or a comparison with another parameter?`;
+    }
+
+    if (q.includes("danger") || q.includes("safe") || q.includes("risk") || q.includes("worried")) {
+        if (conversationContext.lastParameter) {
+            const metric = getMetric(conversationContext.lastParameter);
+            return `You're asking about ${metric.name}. The displayed value is ${fmt(metric.value)}${metric.unit}, with a ${metric.risk} classification from the dashboard's configured thresholds. This is not a certified safety determination. Check validated sensor data, approved mine-specific limits, and the site's safety procedures.`;
+        }
+        return "Which parameter are you asking about — methane, temperature, vibration, or pressure? I can explain the dashboard reading and configured classification, but the interface cannot certify mine safety.";
+    }
+
+    if (q.includes("threshold")) {
+        return "A threshold is a configured limit used to flag a reading for review. Thresholds should be based on validated units, sensor specifications, and approved site standards. The dashboard's demonstration thresholds are not a substitute for official mine-safety limits.";
+    }
+
+    if (q.includes("telemetry")) {
+        return "Telemetry is measurement data collected from sensors or remote systems. OreVision displays parameters such as temperature, methane, vibration, and pressure so that readings and flagged anomalies can be reviewed together.";
+    }
+
+    if (q.includes("isolation forest")) {
+        return "Isolation Forest is an unsupervised anomaly-detection algorithm. It isolates observations using randomized splits; unusual observations can often be isolated in fewer steps. Whether OreVision is actually using this model depends on the backend implementation and its current configuration.";
+    }
+
+    if (q.includes("knowledge mining") || q.includes("knowledge base")) {
+        return "Knowledge mining extracts useful information and patterns from datasets and documents. A retrieval-augmented assistant can search relevant records before composing an answer. This local response engine does not itself perform semantic document retrieval.";
+    }
+
+    if (q.includes("how many") && (q.includes("record") || q.includes("data"))) {
+        return `The dashboard currently reports ${number(activeData.records)} records. Source: ${apiAvailable ? "a compatible API response" : "fallback demonstration data"}.`;
+    }
+
+    if (q.includes("production")) {
+        return `The displayed production metric is ${fmt(activeData.production)}%. Confirm the scale and definition with the backend before interpreting it.`;
+    }
+
+    return "I can help with OreVision's loaded telemetry, anomaly records, parameter comparisons, dashboard status, and mining-data concepts. I don't have a general web-search engine connected in this fallback mode. Try asking “What is the methane level?”, “Show high severity anomalies”, or “What happened at row 389?”";
+}
+
+async function requestAIResponse(message) {
+    const endpoints = ["/api/ai/chat"];
+    for (const endpoint of endpoints) {
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({ message, query: message })
+            });
+
+            if (!response.ok) continue;
+
+            const result = await response.json();
+            const answer = typeof result === "string"
+                ? result
+                : result.response ?? result.answer ?? result.reply ?? result.message;
+
+            if (typeof answer === "string" && answer.trim()) {
+                $("aiServiceStatus").textContent = "AI endpoint returned a response";
+                return answer.trim();
+            }
+        } catch (error) {
+            continue;
+        }
+    }
+
+    $("aiServiceStatus").textContent = "Local fallback responses active";
+    return localAssistantResponse(message);
+}
+
+async function sendMessage(message) {
+    const text = String(message ?? $("chatInput").value).trim();
+    if (!text) return;
+
+    $("chatInput").value = "";
+    appendMessage(text, "user");
+    showTyping();
+
+    const sendButton = document.querySelector(".send-button");
+    sendButton.disabled = true;
+
+    try {
+        const answer = await requestAIResponse(text);
+        removeTyping();
+        appendMessage(answer, "bot");
+    } catch (error) {
+        removeTyping();
+        appendMessage("I couldn't process that message. Please try again.", "bot");
+    } finally {
+        sendButton.disabled = false;
+        $("chatInput").focus();
+    }
+}
+
+$("chatFab").addEventListener("click", () => {
+    if ($("chatWindow").classList.contains("open")) closeChat();
+    else openChat();
+});
+$("chatClose").addEventListener("click", closeChat);
+$("refreshButton").addEventListener("click", loadDashboard);
+$("analyzeButton").addEventListener("click", () => {
+    openChat();
+    sendMessage("Analyze anomalies");
+});
+$("chatForm").addEventListener("submit", event => {
+    event.preventDefault();
+    sendMessage();
+});
+$("chatInput").addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+document.querySelectorAll("[data-prompt]").forEach(button => {
+    button.addEventListener("click", () => sendMessage(button.dataset.prompt));
+});
+document.querySelectorAll("[data-section]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll("[data-section]").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        const section = button.dataset.section;
+        if (section === "assistant") openChat();
+        else if (section === "alerts") $("alerts").scrollIntoView({ behavior: "smooth", block: "start" });
+        else if (section === "health") $("health").scrollIntoView({ behavior: "smooth", block: "start" });
+        else if (section === "monitoring" || section === "analytics") $("telemetryChart").scrollIntoView({ behavior: "smooth", block: "center" });
+        else if (section === "knowledge") {
+            openChat();
+            appendMessage("Ask me about telemetry, anomaly records, or mining-data concepts. A document-search knowledge base must be connected on the backend for source-grounded document answers.", "bot");
+        } else {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    });
+});
+
+renderDashboard();
+loadDashboard();
+</script>
+</body>
+</html>

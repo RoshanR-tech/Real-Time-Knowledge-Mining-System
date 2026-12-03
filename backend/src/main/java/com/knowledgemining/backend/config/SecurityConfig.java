@@ -13,9 +13,23 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
+
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/users/**").permitAll()
-                .anyRequest().authenticated()
+
+                // Website
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/favicon.ico",
+                    "/css/**",
+                    "/js/**"
+                ).permitAll()
+
+                // AI Dashboard APIs
+                .requestMatchers("/api/ai/**").permitAll()
+
+                // Allow everything for now
+                .anyRequest().permitAll()
             );
 
         return http.build();

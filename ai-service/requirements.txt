@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+requests
+feedparser
+opencv-contrib-python-headless

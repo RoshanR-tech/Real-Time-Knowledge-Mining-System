@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OreVision Face Authentication</title>
+    <style>
+        body {
+            background: #101820;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 35px;
+        }
+        video {
+            width: 100%;
+            max-width: 480px;
+            border-radius: 14px;
+            background: #222;
+            margin: 20px 0;
+        }
+        button {
+            padding: 13px 22px;
+            margin: 8px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #result {
+            margin: 20px auto;
+            max-width: 500px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body>
+    <h1>OreVision</h1>
+    <h2>Face Authentication</h2>
+    <p>Account: Roshan.R (User ID: 4)</p>
+
+    <video id="camera" autoplay playsinline></video>
+    <br>
+
+    <button onclick="enroll()">Enroll My Face</button>
+    <button onclick="verify()">Verify My Face</button>
+
+    <p id="result">Starting camera...</p>
+
+    <script>
+        const video = document.getElementById("camera");
+        const result = document.getElementById("result");
+        const userId = 4;
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: true,
+                    audio: false
+                });
+                video.srcObject = stream;
+                result.textContent = "Camera ready. Position your face clearly.";
+            } catch (error) {
+                result.textContent = "Camera error: " + error.message;
+            }
+        }
+
+        async function captureImage() {
+            if (!video.videoWidth) {
+                throw new Error("Camera is not ready.");
+            }
+
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            canvas.getContext("2d").drawImage(
+                video, 0, 0, canvas.width, canvas.height
+            );
+
+            return new Promise(resolve =>
+                canvas.toBlob(resolve, "image/jpeg", 0.9)
+            );
+        }
+
+        async function sendRequest(endpoint) {
+            try {
+                result.textContent = "Processing face...";
+
+                const image = await captureImage();
+                const form = new FormData();
+
+                form.append("userId", userId);
+                form.append("image", image, "face.jpg");
+
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    body: form
+                });
+
+                const data = await response.json();
+                result.textContent = JSON.stringify(data, null, 2);
+
+            } catch (error) {
+                result.textContent = "Error: " + error.message;
+            }
+        }
+
+        function enroll() {
+            sendRequest("/api/face/enroll");
+        }
+
+        function verify() {
+            sendRequest("/api/face/verify");
+        }
+
+        startCamera();
+    </script>
+</body>
+</html>

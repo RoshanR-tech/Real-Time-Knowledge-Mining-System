@@ -1,0 +1,1222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OreVision | Knowledge Mining</title>
+
+<style>
+:root {
+    --bg:#071321;
+    --panel:#101f33;
+    --panel2:#142840;
+    --border:rgba(148,180,215,.16);
+    --text:#edf5ff;
+    --muted:#91a8c4;
+    --cyan:#38d9e6;
+    --blue:#3987ff;
+    --green:#38d6a2;
+    --red:#ff657e;
+    --yellow:#ffc56b;
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button,input {
+    font:inherit;
+}
+
+.app {
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width:220px;
+    flex-shrink:0;
+    background:#081522;
+    border-right:1px solid var(--border);
+    padding:26px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:25px;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:4px 5px 25px;
+    border-bottom:1px solid var(--border);
+}
+
+.logo {
+    width:39px;
+    height:39px;
+    border-radius:13px;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg,#36c8ef,#2474ef);
+    font-size:21px;
+    font-weight:800;
+}
+
+.brand strong {
+    display:block;
+    letter-spacing:1px;
+}
+
+.brand small {
+    color:var(--cyan);
+    font-size:9px;
+    letter-spacing:2px;
+}
+
+.nav-label {
+    font-size:10px;
+    color:#6f88a5;
+    letter-spacing:2px;
+    margin:0 8px 10px;
+}
+
+.nav {
+    display:grid;
+    gap:7px;
+}
+
+.nav button {
+    border:1px solid transparent;
+    background:transparent;
+    color:#a9bdd5;
+    text-align:left;
+    padding:12px;
+    border-radius:11px;
+    cursor:pointer;
+}
+
+.nav button:hover,
+.nav button.active {
+    background:#122b42;
+    border-color:#27516f;
+    color:white;
+}
+
+.sidebar-bottom {
+    margin-top:auto;
+    border:1px solid var(--border);
+    padding:14px;
+    border-radius:13px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+.dot {
+    display:inline-block;
+    width:8px;
+    height:8px;
+    background:var(--green);
+    border-radius:50%;
+    margin-right:7px;
+}
+
+/* MAIN DASHBOARD */
+
+.main {
+    flex:1;
+    min-width:0;
+    padding:30px clamp(18px,3vw,42px);
+}
+
+.topline {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.eyebrow {
+    color:var(--cyan);
+    font-size:10px;
+    letter-spacing:2.5px;
+    font-weight:700;
+}
+
+h1 {
+    font-size:clamp(25px,3vw,36px);
+    margin:8px 0;
+}
+
+.subtitle {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.actions {
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.status {
+    padding:9px 13px;
+    border:1px solid var(--border);
+    border-radius:30px;
+    color:var(--muted);
+    font-size:11px;
+}
+
+.btn {
+    border:1px solid #32618b;
+    background:#183957;
+    color:white;
+    border-radius:10px;
+    padding:11px 15px;
+    cursor:pointer;
+}
+
+.btn:hover {
+    filter:brightness(1.2);
+}
+
+.notice {
+    margin:24px 0;
+    padding:13px 16px;
+    border-radius:12px;
+    background:#10273a;
+    border:1px solid #21445d;
+    color:#a9c4da;
+    font-size:12px;
+}
+
+.grid {
+    display:grid;
+    gap:15px;
+}
+
+.metrics {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    margin-bottom:17px;
+}
+
+.card {
+    background:linear-gradient(145deg,rgba(20,42,66,.96),rgba(12,29,48,.96));
+    border:1px solid var(--border);
+    border-radius:17px;
+    padding:19px;
+    min-width:0;
+    box-shadow:0 12px 35px rgba(0,0,0,.12);
+}
+
+.metric-label {
+    font-size:10px;
+    color:#a4b8d0;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+}
+
+.metric-value {
+    font-size:30px;
+    font-weight:750;
+    margin:17px 0 5px;
+    overflow-wrap:anywhere;
+}
+
+.metric-foot {
+    font-size:11px;
+    color:var(--muted);
+}
+
+.metric-icon {
+    float:right;
+    font-size:19px;
+    color:var(--cyan);
+}
+
+.content-grid {
+    grid-template-columns:minmax(0,1.6fr) minmax(270px,.8fr);
+    margin-bottom:17px;
+}
+
+.card h2 {
+    font-size:16px;
+    margin:0 0 7px;
+}
+
+.card-sub {
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:19px;
+}
+
+.chart-list {
+    display:grid;
+    gap:17px;
+}
+
+.chart-row {
+    display:grid;
+    grid-template-columns:105px 1fr 75px;
+    gap:12px;
+    align-items:center;
+    font-size:12px;
+}
+
+.chart-name {
+    color:#c1d3e7;
+}
+
+.track {
+    height:9px;
+    border-radius:20px;
+    background:#263d55;
+    overflow:hidden;
+}
+
+.fill {
+    height:100%;
+    border-radius:20px;
+    background:linear-gradient(90deg,#2779ed,#3bd7dc);
+}
+
+.chart-value {
+    text-align:right;
+    color:white;
+    font-variant-numeric:tabular-nums;
+}
+
+.risk-list {
+    display:grid;
+    gap:10px;
+}
+
+.risk-item {
+    padding:12px;
+    background:#142b43;
+    border:1px solid var(--border);
+    border-radius:11px;
+}
+
+.risk-item strong {
+    display:block;
+    font-size:13px;
+    margin-bottom:5px;
+}
+
+.risk-item span {
+    font-size:11px;
+    color:var(--muted);
+}
+
+.section-head {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.table-wrap {
+    overflow-x:auto;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:650px;
+    font-size:12px;
+}
+
+th {
+    text-align:left;
+    color:#8da8c5;
+    font-size:10px;
+    letter-spacing:1px;
+    padding:12px;
+    border-bottom:1px solid var(--border);
+}
+
+td {
+    padding:13px 12px;
+    border-bottom:1px solid rgba(148,180,215,.09);
+    color:#d6e4f4;
+}
+
+.severity {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.severity.low {
+    background-color: #173d35 !important;
+    color: #64e6b7 !important;
+}
+
+.severity.medium {
+    background-color: #493c29 !important;
+    color: #ffd18b !important;
+}
+
+.severity.high {
+    background-color: #49313b !important;
+    color: #ff9aaa !important;
+}
+
+.footer-note {
+    font-size:11px;
+    color:#8299b3;
+    margin-top:14px;
+    line-height:1.6;
+}
+
+/* CHATBOT */
+
+.chat-launch {
+    position:fixed;
+    right:25px;
+    bottom:24px;
+    width:55px;
+    height:55px;
+    border:0;
+    border-radius:18px;
+    background:linear-gradient(135deg,#3bcbe9,#2874f3);
+    color:white;
+    font-size:24px;
+    cursor:pointer;
+    box-shadow:0 8px 30px #0008;
+    z-index:11;
+}
+
+.chat {
+    position:fixed;
+    right:25px;
+    bottom:92px;
+    width:min(390px,calc(100vw - 30px));
+    height:520px;
+    max-height:70vh;
+    background:#0c1b2c;
+    border:1px solid #34506c;
+    border-radius:18px;
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 20px 70px #0009;
+    z-index:10;
+}
+
+.chat.open {
+    display:flex;
+}
+
+.chat-head {
+    padding:16px;
+    background:#142840;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+}
+
+.chat-head small {
+    display:block;
+    color:var(--green);
+    font-size:10px;
+    margin-top:4px;
+}
+
+.chat-close {
+    background:none;
+    border:0;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+}
+
+.messages {
+    padding:14px;
+    overflow:auto;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.message {
+    max-width:90%;
+    padding:12px;
+    border-radius:12px;
+    font-size:12px;
+    line-height:1.6;
+    white-space:pre-wrap;
+}
+
+.bot {
+    background:#1a3048;
+    align-self:flex-start;
+}
+
+.user {
+    background:#2163c1;
+    align-self:flex-end;
+}
+
+.chat-form {
+    display:flex;
+    gap:8px;
+    padding:12px;
+    border-top:1px solid var(--border);
+}
+
+.chat-form input {
+    min-width:0;
+    flex:1;
+    background:#142840;
+    border:1px solid #34506c;
+    border-radius:10px;
+    padding:12px;
+    color:white;
+    outline:none;
+}
+
+.chat-form button {
+    background:#2879ed;
+    color:white;
+    border:0;
+    border-radius:10px;
+    padding:0 17px;
+    cursor:pointer;
+}
+
+.chat-form button:disabled {
+    opacity:.5;
+}
+
+.loading {
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* RESPONSIVE LAYOUT */
+
+@media(max-width:950px) {
+    .sidebar {
+        width:185px;
+    }
+
+    .metrics {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .content-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:620px) {
+    .app {
+        display:block;
+    }
+
+    .sidebar {
+        width:100%;
+        padding:12px 15px;
+        gap:12px;
+    }
+
+    .brand {
+        padding-bottom:12px;
+    }
+
+    .nav {
+        display:flex;
+        overflow-x:auto;
+    }
+
+    .nav-label,
+    .sidebar-bottom {
+        display:none;
+    }
+
+    .nav button {
+        white-space:nowrap;
+        padding:9px;
+    }
+
+    .main {
+        padding:20px 14px;
+    }
+
+    .metrics {
+        gap:10px;
+    }
+
+    .metric-value {
+        font-size:24px;
+    }
+
+    .card {
+        padding:15px;
+    }
+
+    .chat {
+        right:10px;
+        bottom:80px;
+    }
+
+    .chat-launch {
+        right:15px;
+        bottom:15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="logo">◇</div>
+        <div>
+            <strong>OREVISION</strong>
+            <small>KNOWLEDGE MINING</small>
+        </div>
+    </div>
+
+    <div>
+        <p class="nav-label">MAIN MENU</p>
+        <div class="nav">
+            <button class="active" onclick="showSection('dashboard',this)">▦ &nbsp; Dashboard</button>
+            <button onclick="showSection('monitoring',this)">◉ &nbsp; Live Monitoring</button>
+            <button onclick="showSection('knowledge',this)">▤ &nbsp; Knowledge Base</button>
+            <button onclick="openChat()">✧ &nbsp; AI Assistant</button>
+            <button onclick="showSection('alerts',this)">△ &nbsp; Alerts Center</button>
+        </div>
+    </div>
+
+    <div>
+        <p class="nav-label">SYSTEM</p>
+        <div class="nav">
+            <button onclick="showSection('analytics',this)">⌁ &nbsp; Analytics</button>
+            <button onclick="showSection('health',this)">◇ &nbsp; System Health</button>
+        </div>
+    </div>
+
+    <div class="sidebar-bottom">
+        <span class="dot"></span> Dataset service
+        <div style="margin-top:8px">Historical data mode</div>
+
+        <button class="btn"
+                onclick="logout()"
+                style="width:100%;margin-top:18px;">
+            ↪ Logout
+        </button>
+    </div>
+
+</aside>
+<!-- SIDEBAR CLOSING TAG: THIS WAS MISSING -->
+
+<!-- MAIN DASHBOARD -->
+<main class="main">
+
+    <div class="topline">
+        <div>
+            <div class="eyebrow">INTELLIGENCE PLATFORM / OPERATIONS</div>
+            <h1>Real-Time Knowledge Mining</h1>
+            <div class="subtitle">Telemetry analysis, anomaly detection and mining intelligence.</div>
+        </div>
+
+        <div class="actions">
+            <span class="status" id="connectionStatus">● Connecting...</span>
+            <button class="btn" id="refreshButton" onclick="loadDashboard()">↻ Refresh data</button>
+        </div>
+    </div>
+
+    <div class="notice" id="dataNotice">
+        Connecting to the OreVision analytics service...
+    </div>
+
+    <section id="dashboard">
+
+        <div class="grid metrics">
+
+            <div class="card">
+                <span class="metric-icon">▤</span>
+                <div class="metric-label">Total records</div>
+                <div class="metric-value" id="recordsValue">—</div>
+                <div class="metric-foot">Indexed historical records</div>
+            </div>
+
+            <div class="card">
+                <span class="metric-icon">♨</span>
+                <div class="metric-label">Temperature</div>
+                <div class="metric-value" id="temperatureValue">—</div>
+                <div class="metric-foot">Average temperature</div>
+            </div>
+
+            <div class="card">
+                <span class="metric-icon">≋</span>
+                <div class="metric-label">Methane gas</div>
+                <div class="metric-value" id="methaneValue">—</div>
+                <div class="metric-foot">Average methane level</div>
+            </div>
+
+            <div class="card">
+                <span class="metric-icon">∿</span>
+                <div class="metric-label">Vibration index</div>
+                <div class="metric-value" id="vibrationValue">—</div>
+                <div class="metric-foot">Average vibration</div>
+            </div>
+
+        </div>
+
+        <div class="grid content-grid">
+
+            <div class="card">
+                <h2>Telemetry Statistics</h2>
+                <div class="card-sub">Average values calculated from the loaded dataset</div>
+
+                <div class="chart-list" id="telemetryChart">
+                    <div class="empty">Waiting for dataset...</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>AI Risk Analysis</h2>
+                <div class="card-sub">Statistical anomaly detection overview</div>
+
+                <div class="risk-list">
+                    <div class="risk-item">
+                        <strong id="anomalyCount">— anomalies</strong>
+                        <span>Potential outlier records detected using IQR</span>
+                    </div>
+
+                    <div class="risk-item">
+                        <strong id="detectionMethod">Interquartile Range (IQR)</strong>
+                        <span>Statistical detection method</span>
+                    </div>
+
+                    <div class="risk-item">
+                        <strong id="monitoringStatus">Historical analysis</strong>
+                        <span>Live sensor monitoring is not confirmed</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <div class="section-head">
+                <div>
+                    <h2>Detected Mining Alerts</h2>
+                    <div class="card-sub" style="margin:6px 0 0">
+                        Potential anomalies returned by the AI service
+                    </div>
+                </div>
+
+                <button class="btn" onclick="loadDashboard()">↻ Analyze</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>RECORD</th>
+                            <th>MINE</th>
+                            <th>PARAMETER</th>
+                            <th>VALUE</th>
+                            <th>REASON</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="anomalyTable">
+                        <tr>
+                            <td colspan="6" class="empty">Loading anomaly data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="footer-note">
+                Statistical outliers are indicators for investigation, not confirmed equipment faults or safety certifications.
+                This dashboard currently uses historical dataset records, not verified live mine readings.
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="footer-note" id="lastUpdated">
+        Waiting for first data refresh.
+    </div>
+
+</main>
+</div>
+
+<!-- CHATBOT -->
+<div class="chat" id="chatWindow">
+
+    <div class="chat-head">
+        <div>
+            <strong>✧ OreVision Assistant</strong>
+            <small>● Mining Intelligence</small>
+        </div>
+        <button class="chat-close" onclick="closeChat()">×</button>
+    </div>
+
+    <div class="messages" id="messages">
+        <div class="message bot">
+            Hello! I'm your OreVision Assistant. Ask me about the mining dataset, sensor statistics, or detected anomalies.
+        </div>
+    </div>
+
+    <form class="chat-form" id="chatForm">
+        <input id="chatInput" placeholder="Ask about your mining data..." autocomplete="off">
+        <button id="sendButton" type="submit">➤</button>
+    </form>
+
+</div>
+
+<button class="chat-launch" onclick="openChat()" aria-label="Open AI assistant">✧</button>
+
+<script>
+
+/* API CONNECTIONS */
+
+const API = {
+    summary: "/api/ai/summary",
+    anomalies: "/api/ai/anomalies",
+    chat: "/api/ai/chat"
+};
+
+let summaryData = null;
+let anomalyData = null;
+
+const $ = id => document.getElementById(id);
+
+function number(value,digits=2) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n.toFixed(digits) : "—";
+}
+
+function setText(id,value) {
+    $(id).textContent = value;
+}
+
+async function getJSON(url) {
+    const response = await fetch(url,{
+        method:"GET",
+        headers:{"Accept":"application/json"},
+        cache:"no-store"
+    });
+
+    if (!response.ok) {
+        throw new Error(`${url} returned HTTP ${response.status}`);
+    }
+
+    return response.json();
+}
+
+/* DASHBOARD METRICS */
+
+function getSummaryValue(key) {
+    const item = summaryData?.summary?.[key];
+    return item && typeof item === "object" ? item.mean : null;
+}
+
+function renderMetrics() {
+
+    const records = summaryData?.records;
+
+    setText(
+        "recordsValue",
+        Number.isFinite(Number(records)) ? Number(records).toLocaleString() : "—"
+    );
+
+    setText("temperatureValue",number(getSummaryValue("temperature"))+" °C");
+    setText("methaneValue",number(getSummaryValue("methane_level"))+" %");
+    setText("vibrationValue",number(getSummaryValue("vibration")));
+
+    const definitions = [
+        ["Temperature","temperature","°C"],
+        ["Humidity","humidity","%"],
+        ["Methane","methane_level","%"],
+        ["Vibration","vibration",""],
+        ["Pressure","pressure",""],
+        ["Depth","depth",""],
+        ["Production rate","production_rate",""]
+    ];
+
+    const values = definitions.map(([label,key,unit]) => ({
+        label,
+        unit,
+        value:Number(getSummaryValue(key))
+    })).filter(item => Number.isFinite(item.value));
+
+    if (!values.length) {
+        $("telemetryChart").innerHTML =
+            '<div class="empty">No numeric summary values were returned.</div>';
+        return;
+    }
+
+    const max = Math.max(...values.map(v => Math.abs(v.value)),1);
+
+    $("telemetryChart").innerHTML = values.map(item => `
+        <div class="chart-row">
+            <span class="chart-name">${item.label}</span>
+            <div class="track">
+                <div class="fill" style="width:${Math.max(2,Math.abs(item.value)/max*100)}%"></div>
+            </div>
+            <span class="chart-value">${number(item.value)} ${item.unit}</span>
+        </div>
+    `).join("");
+}
+
+/* ANOMALY DETECTION DISPLAY */
+
+function normalizeAnomalies(data) {
+
+    if (Array.isArray(data?.anomalies)) return data.anomalies;
+    if (Array.isArray(data?.data?.anomalies)) return data.data.anomalies;
+    if (Array.isArray(data?.alerts)) return data.alerts;
+    if (Array.isArray(data?.data?.alerts)) return data.data.alerts;
+
+    return [];
+}
+
+
+
+function renderAnomalies() {
+    const rows = normalizeAnomalies(anomalyData);
+
+    const count = Number(anomalyData?.count);
+
+    setText(
+        "anomalyCount",
+        `${Number.isFinite(count) ? count : rows.length} potential anomalies`
+    );
+
+    setText(
+        "detectionMethod",
+        anomalyData?.method || "Interquartile Range (IQR)"
+    );
+
+    setText(
+        "monitoringStatus",
+        anomalyData?.live_monitoring_confirmed === true
+            ? "Live monitoring confirmed"
+            : "Historical analysis only"
+    );
+
+    if (!rows.length) {
+        $("anomalyTable").innerHTML =
+            '<tr><td colspan="6" class="empty">No anomaly records were returned.</td></tr>';
+        return;
+    }
+
+    $("anomalyTable").innerHTML = rows.slice(0, 100).map(item => {
+        const record = item.record || {};
+        const reasons = Array.isArray(item.reasons) ? item.reasons : [];
+
+        const firstReason = reasons[0] || item.message || "Statistical outlier";
+
+        const parameterMatch = String(firstReason).match(/^([a-zA-Z_]+)=/);
+        const parameter = parameterMatch ? parameterMatch[1] : "Multiple";
+
+        const valueMatch = String(firstReason).match(/=([-+]?\d*\.?\d+)/);
+        const value = valueMatch ? valueMatch[1] : (record[parameter] ?? "—");
+
+        const index = item.record_index ?? item.row ?? "—";
+        const mine = record.mine_id ?? item.mine_id ?? "—";
+
+        // IMPORTANT: Apply the actual severity class.
+        const severity = ["low", "medium", "high"].includes(
+            String(item.severity || "").toLowerCase()
+        )
+            ? String(item.severity).toLowerCase()
+            : "low";
+
+        return `
+            <tr>
+                <td>${escapeHTML(index)}</td>
+                <td>${escapeHTML(mine)}</td>
+                <td>${escapeHTML(parameter)}</td>
+                <td>${escapeHTML(value)}</td>
+                <td>${escapeHTML(firstReason)}</td>
+                <td>
+                    <span class="severity ${severity}">
+                        ${severity.toUpperCase()}
+                    </span>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g,char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+/* LOAD DASHBOARD DATA */
+
+async function loadDashboard() {
+
+    const button = $("refreshButton");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    setText("connectionStatus","● Connecting...");
+
+    try {
+
+        const results = await Promise.all([
+            getJSON(API.summary),
+            getJSON(API.anomalies)
+        ]);
+
+        summaryData = results[0];
+        anomalyData = results[1];
+
+        renderMetrics();
+        renderAnomalies();
+
+        setText("connectionStatus","● API connected");
+        $("connectionStatus").style.color = "var(--green)";
+
+        setText(
+            "dataNotice",
+            `Dataset connected: ${summaryData.records ?? "Unknown"} records from ${summaryData.data_source || "the AI service"}. Historical data; live sensor monitoring is not confirmed.`
+        );
+
+        setText("lastUpdated","Last refreshed: "+new Date().toLocaleString());
+
+    } catch(error) {
+
+        console.error("Dashboard loading error:",error);
+
+        setText("connectionStatus","● API connection error");
+        $("connectionStatus").style.color = "var(--red)";
+
+        setText(
+            "dataNotice",
+            "Could not load dashboard data. Check that the Spring Boot backend and Python AI service are running. Details: "+error.message
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "↻ Refresh data";
+
+    }
+}
+
+/* CHATBOT */
+
+function openChat() {
+    $("chatWindow").classList.add("open");
+    $("chatInput").focus();
+}
+
+function closeChat() {
+    $("chatWindow").classList.remove("open");
+}
+
+function addMessage(message,type) {
+
+    const div = document.createElement("div");
+
+    div.className = "message "+type;
+    div.textContent = message;
+
+    $("messages").appendChild(div);
+    $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+async function sendChatMessage(message) {
+
+    addMessage(message,"user");
+
+    const button = $("sendButton");
+    button.disabled = true;
+
+    const loading = document.createElement("div");
+    loading.className = "loading";
+    loading.textContent = "OreVision is analyzing your question...";
+
+    $("messages").appendChild(loading);
+
+    try {
+
+        const response = await fetch(API.chat,{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Accept":"application/json"
+            },
+            body:JSON.stringify({
+                message:message,
+                history:[]
+            })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || data.message || `Chat API returned HTTP ${response.status}`
+            );
+        }
+
+        const answer =
+            data.response ||
+            data.answer ||
+            data.message ||
+            data.result?.response ||
+            data.result?.answer ||
+            "The AI service returned a response, but no answer text was found.";
+
+        loading.remove();
+
+        addMessage(
+            typeof answer === "string" ? answer : JSON.stringify(answer,null,2),
+            "bot"
+        );
+
+    } catch(error) {
+
+        loading.remove();
+
+        addMessage(
+            "I couldn't reach the AI chat endpoint. Please check the backend connection. Details: "+error.message,
+            "bot"
+        );
+
+        console.error("Chat error:",error);
+
+    } finally {
+
+        button.disabled = false;
+        $("chatInput").focus();
+
+    }
+}
+
+$("chatForm").addEventListener("submit",event => {
+
+    event.preventDefault();
+
+    const input = $("chatInput");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    input.value = "";
+    sendChatMessage(message);
+
+});
+
+/* SIDEBAR NAVIGATION */
+
+function showSection(section,button) {
+
+    document.querySelectorAll(".nav button").forEach(item =>
+        item.classList.remove("active")
+    );
+
+    if (button) button.classList.add("active");
+
+    if (
+        section === "dashboard" ||
+        section === "analytics" ||
+        section === "alerts"
+    ) {
+
+        $("dashboard").scrollIntoView({behavior:"smooth"});
+
+        if (section !== "dashboard") {
+
+            const target = section === "alerts"
+                ? $("anomalyTable")
+                : $("telemetryChart");
+
+            target.scrollIntoView({
+                behavior:"smooth",
+                block:"center"
+            });
+        }
+
+    } else if (section === "monitoring") {
+
+        $("dataNotice").scrollIntoView({behavior:"smooth"});
+
+        setText(
+            "dataNotice",
+            "Live monitoring is not connected. The current service provides historical dataset analysis only."
+        );
+
+    } else if (section === "knowledge") {
+
+        openChat();
+
+        addMessage(
+            "Knowledge Base: ask me a question about the available mining data. Document-based knowledge retrieval depends on the AI service's indexed documents.",
+            "bot"
+        );
+
+    } else if (section === "health") {
+
+        $("dataNotice").scrollIntoView({behavior:"smooth"});
+
+        setText(
+            "dataNotice",
+            "System health: dashboard data is retrieved from the Spring Boot API, which connects to the Python AI service."
+        );
+
+    }
+}
+
+/* LOGOUT */
+
+function logout() {
+    sessionStorage.removeItem("orevisionUser");
+    window.location.href = "/login.html";
+}
+
+/* INITIAL LOAD */
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
