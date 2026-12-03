@@ -101,25 +101,6 @@ The current prototype uses a historical mining dataset containing **501 records*
 
 ---
 
-## 🖥️ Application Screenshots
-
-### Face Authentication Login
-
-![OreVision Face Authentication](docs/screenshots/orevision-face-login.png)
-
-### Password Login Fallback
-
-![OreVision Password Login](docs/screenshots/orevision-password-login.png)
-
-### Mining Analytics Dashboard
-
-![OreVision Dashboard](docs/screenshots/orevision-dashboard.png)
-
-### Anomaly Detection Results
-
-![OreVision Anomaly Detection](docs/screenshots/orevision-anomaly-results.png)
-
----
 
 ## 🏗️ System Architecture
 
